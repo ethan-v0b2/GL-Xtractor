@@ -4,3 +4,6 @@ A Tool for converting .pig files to .obj files, i made this since i was frustrat
 ## Supported/Tested Games
 - Asphalt Nitro ✅
 - Asphalt 8 and below ❓
+
+## Suggestions Needed!
+- if you find any bugs, or want support for a game then simply open an issue.

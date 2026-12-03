@@ -1103,12 +1103,17 @@ class PIGNode:
 
 
 class PIGMaterial:
-    __slots__ = ("name", "diffuse", "normal")
+    __slots__ = ("name", "diffuse", "normal", "diffuse_name", "normal_name",
+                 "diffuse_file", "normal_file")
 
     def __init__(self, name):
         self.name = name
         self.diffuse = None
         self.normal = None
+        self.diffuse_name = None
+        self.normal_name = None
+        self.diffuse_file = None
+        self.normal_file = None
 
 
 class PIGModel:
@@ -1117,6 +1122,8 @@ class PIGModel:
         self.objects = []
         self.materials = []
         self.textures = {}  # name -> filename found
+        self.tex_list = []      # [(name, resolved_filename)]
+        self.tex_ids = {}       # name -> index into tex_list
         self.path = ""
 
 
@@ -1157,7 +1164,7 @@ def parse_pig(path, log=print):
         pos += 16
         s = (f32(data, pos), f32(data, pos + 4), f32(data, pos + 8))
         pos += 12
-        pos += 4   # afloat + ashort
+        pos += 4 + 2  # afloat (4) + ashort (2)
         nd = PIGNode()
         nd.name = name
         nd.parent = parent
@@ -1405,6 +1412,8 @@ def parse_pig(path, log=print):
     for name in model.textures:
         found = find_texture(name, search_root)
         model.textures[name] = found
+        model.tex_list.append((name, found))
+        model.tex_ids[name] = len(model.tex_list) - 1
         if found:
             candidates.append((name, found))
     # fill material pointers
@@ -1414,6 +1423,7 @@ def parse_pig(path, log=print):
             f = model.textures.get(mat.diffuse, None)
             mat.diffuse_file = f if f else None
         if mat.normal:
+            mat.normal_name = mat.normal
             f = model.textures.get(mat.normal, None)
             mat.normal_file = f if f else None
     return model
